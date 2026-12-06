@@ -420,6 +420,13 @@ td.amt .bar,.parts .pb{border-radius:999px}
 .bl-box table.mini td.w .gt{border:0;border-radius:999px;background:var(--n-info);padding:0 6px}
 
 @media (max-width:760px){td.co{white-space:nowrap;max-width:none}td.co .cob{white-space:nowrap}}
+/* 요약 막대 — 파란 단계색 하나(진할수록 상위 · 우량), 등급 밖(CP만)은 옅은 회색. 얇은 막대 · 칸 사이 2px 틈 */
+:root{--q1:#2457C9;--q2:#3F78EE;--q3:#6E99F2;--q4:#98B6F5;--q0:#DFE3E8}
+.stack{height:8px;border-radius:999px;background:none;gap:2px}
+.legend{gap:5px 10px;font-size:.72rem}
+.legend span{gap:4px}
+.legend i{width:8px;height:8px;border-radius:50%}
+.legend b{color:var(--n-name);font-weight:600}
 </style>
 <script src="/npf-app.js?v=3" defer></script>
 </head>
@@ -635,7 +642,7 @@ const bestOf=r=>effAll(r).sort((x,y)=>gi(x)-gi(y))[0]||null;
 function renderSummary(D){
   const R=ROWS, tot=R.reduce((s,r)=>s+r.amount,0);
   const band=(a,b)=>R.filter(r=>r.rank>=a&&r.rank<=b).reduce((s,r)=>s+r.amount,0);
-  const bands=[["1–10위",band(1,10),"--seg1"],["11–30위",band(11,30),"--seg2"],["31–50위",band(31,50),"--seg3"],["51–100위",band(51,100),"--seg4"]];
+  const bands=[["1–10위",band(1,10),"--q1"],["11–30위",band(11,30),"--q2"],["31–50위",band(31,50),"--q3"],["51–100위",band(51,100),"--q4"]];
   const pct=v=>(v/tot*100);
   // 요약은 필터와 무관하게 전체 등급 기준
   const all=r=>AG.map(a=>r.ratings[a]).filter(x=>x&&x.grade).map(x=>({...x,kind:x.kind||"bond"}));
@@ -643,7 +650,7 @@ function renderSummary(D){
   const rated=R.filter(r=>all(r).length);
   const nBond=R.filter(r=>all(r).some(x=>x.kind==="bond")).length;
   const bk={AA:0,A:0,BBB:0,BB:0,CP:0}; rated.forEach(r=>bk[bucket(best(r))]++);
-  const bkDef=[["AA급","AA","--g-a1"],["A급","A","--g-a2"],["BBB급","BBB","--g-a3"],["BB급↓","BB","--g-b"],["CP만","CP","--flat"]];
+  const bkDef=[["AA급","AA","--q1"],["A급","A","--q2"],["BBB급","BBB","--q3"],["BB급↓","BB","--q4"],["CP만","CP","--q0"]];
   const up=R.filter(r=>r.mv>0), dn=R.filter(r=>r.mv<0), fl=R.filter(r=>r.mv===0);
   const topUp=[...up].sort((a,b)=>b.mv-a.mv||a.rank-b.rank).slice(0,2);
   const topDn=[...dn].sort((a,b)=>a.mv-b.mv||a.rank-b.rank).slice(0,2);
@@ -654,14 +661,14 @@ function renderSummary(D){
       <div class="val"><span class="num">${jo(tot)}<small>조원</small></span>
         <span class="chg flat"><span class="lb">상위 10개사</span>${pct(bands[0][1]).toFixed(1)}%</span></div>
       <div class="stack" role="img" aria-label="순위 구간별 평가액 비중">${bands.map(b=>`<span style="width:${pct(b[1])}%;background:var(${b[2]})" title="${b[0]} ${jo(b[1])}조원 · ${pct(b[1]).toFixed(1)}%"></span>`).join("")}</div>
-      <div class="legend">${bands.map(b=>`<span><i style="background:var(${b[2]})"></i>${b[0]} ${pct(b[1]).toFixed(0)}%</span>`).join("")}</div>
+      <div class="legend">${bands.map(b=>`<span><i style="background:var(${b[2]})"></i>${b[0]} <b>${pct(b[1]).toFixed(0)}%</b></span>`).join("")}</div>
     </div>
     <div class="kpi">
       <div class="name"><b>신용등급 보유</b><span>3사 중 1곳 이상 · 최고등급 분포</span></div>
       <div class="val"><span class="num">${rated.length}<small>/ 100개사</small></span>
         <span class="chg flat"><span class="lb">회사채 등급</span>${nBond}<span class="lb r">개사</span></span></div>
       <div class="stack" role="img" aria-label="최고등급 분포">${bkDef.filter(b=>bk[b[1]]).map(b=>`<span style="width:${bk[b[1]]/rated.length*100}%;background:var(${b[2]})" title="${b[0]} ${bk[b[1]]}개사"></span>`).join("")}</div>
-      <div class="legend">${bkDef.map(b=>`<span><i style="background:var(${b[2]})"></i>${b[0]} ${bk[b[1]]}</span>`).join("")}</div>
+      <div class="legend">${bkDef.map(b=>`<span><i style="background:var(${b[2]})"></i>${b[0]} <b>${bk[b[1]]}</b></span>`).join("")}</div>
     </div>
     <div class="kpi">
       <div class="name"><b>전년 대비 순위 변동</b><span>${D.year-1}년 → ${D.year}년</span></div>
