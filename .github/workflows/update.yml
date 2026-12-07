@@ -49,6 +49,8 @@ jobs:
         run: |
           git config user.name "cons-ratings-bot"
           git config user.email "cons-ratings-bot@users.noreply.github.com"
+          # 새로 모은 자료가 갑자기 비었거나 크게 줄었으면 그 파일은 직전 것 유지(공통 점검)
+          python3 tools/data_guard.py data || true
           git add data/ collector/dart_ids.json 2>/dev/null || git add data/
           if git diff --cached --quiet; then
             echo "변경 없음"
