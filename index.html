@@ -402,7 +402,7 @@ details.tbl summary{cursor:pointer;font-size:.76rem;color:var(--muted)}
   .dr-b{padding:12px 12px 32px}
 }
 </style>
-<link rel="stylesheet" href="/npf.css?v=20261206b">
+<link rel="stylesheet" href="/npf.css?v=20261207a">
 <style id="npf-site">
 /* 시공사 사이트 다듬기 — 공통 npf.css 다음에 적용 */
 .kpi .num small{font-size:1rem;font-weight:700;color:var(--n-th)}
@@ -427,6 +427,11 @@ td.amt .bar,.parts .pb{border-radius:999px}
 .legend span{gap:4px}
 .legend i{width:8px;height:8px;border-radius:50%}
 .legend b{color:var(--n-name);font-weight:600}
+/* 표 안 등급 색 — 투자등급은 파란 계열(진할수록 우량) · BBB(A3)는 회청색 · 투기등급(BB · B 이하)은 호박색 · 취소 등은 회색 */
+:root{--t1:#1B3A8C;--t2:#2F6FED;--t3:#64748B;--t4:#B45309}
+.g-a1{color:var(--t1)} .g-a2{color:var(--t2)} .g-a3{color:var(--t3)} .g-b{color:var(--t4)} .g-x{color:var(--muted)}
+.ol.pos{color:var(--t2)} .ol.neg{color:var(--t4)} .ol.watch{color:var(--t3)}
+:root{--gq2:#5788F0;--gq3:#A7B1C2;--gq4:#E39B4E}
 </style>
 <script src="/npf-app.js?v=3" defer></script>
 </head>
@@ -451,7 +456,7 @@ td.amt .bar,.parts .pb{border-radius:999px}
 
   <section aria-labelledby="h-sum">
     <div class="sec-head">
-      <h2 id="h-sum">요약 · 상위 100개사</h2>
+      <h2 id="h-sum">요약 <small>상위 100개사</small></h2>
       <span class="note" id="sum-note">시공능력평가액 기준 · 등급은 3사 중 최고등급(회사채 → ICR → CP)</span>
     </div>
     <div class="kpis" id="kpis"><div class="placeholder">요약 불러오는 중…</div></div>
@@ -460,8 +465,7 @@ td.amt .bar,.parts .pb{border-radius:999px}
 
   <section aria-labelledby="h-feed">
     <div class="sec-head">
-      <h2 id="h-feed">최근 변동 · 상위 100개사</h2>
-      <span class="note">신용등급 평가 · DART 주요 공시 · 관련 기사 · 공사비지수 발표를 날짜순으로 모았습니다. 회사명을 누르면 상세가 열립니다</span>
+      <h2 id="h-feed">최근 변동 <small>상위 100개사</small></h2>
     </div>
     <div class="feed">
       <div class="fbar">
@@ -482,11 +486,12 @@ td.amt .bar,.parts .pb{border-radius:999px}
       </div>
       <div id="feed-list"><div class="fempty">불러오는 중…</div></div>
     </div>
+    <p class="sec-foot">신용등급 평가 · DART 주요 공시 · 관련 기사 · 공사비지수 발표를 날짜순으로 모았습니다. 회사명을 누르면 상세가 열립니다</p>
   </section>
 
   <section aria-labelledby="h-tbl">
     <div class="sec-head">
-      <h2 id="h-tbl">시공능력평가 순위 · 회사채 등급</h2>
+      <h2 id="h-tbl">시공능력평가 순위와 회사채 등급</h2>
       <div class="status" id="status"></div>
     </div>
     <div class="sec-head">
@@ -583,7 +588,7 @@ td.amt .bar,.parts .pb{border-radius:999px}
   </details>
 
   <footer>
-    <details class="fnote"><summary>자료 출처 · 이용 안내</summary>
+    <details class="fnote"><summary>자료 출처와 이용 안내</summary>
     <p>출처: 대한건설협회 시공능력평가, 한국신용평가(KIS), 한국기업평가(KR), 나이스신용평가(NICE), 금융감독원 전자공시시스템(DART), 한국건설기술연구원 건설공사비지수, 구글 뉴스(기사 제목·링크). 이 화면은 공개된 자료를 모아 정리한 개인 참고용 자료이며, 정리 과정에서 누락·오기가 생길 수 있고 원문과 다를 수 있습니다.</p>
     <p>이 화면의 어떤 내용도 투자 권유나 여신·의사결정의 근거가 아니며, 이를 이용해 생긴 결과에 대해 작성자는 책임지지 않습니다. 정확한 내용은 각 기관의 원문 공시에서 확인하시기 바랍니다.</p>
     </details>
@@ -650,7 +655,7 @@ function renderSummary(D){
   const rated=R.filter(r=>all(r).length);
   const nBond=R.filter(r=>all(r).some(x=>x.kind==="bond")).length;
   const bk={AA:0,A:0,BBB:0,BB:0,CP:0}; rated.forEach(r=>bk[bucket(best(r))]++);
-  const bkDef=[["AA급","AA","--q1"],["A급","A","--q2"],["BBB급","BBB","--q3"],["BB급↓","BB","--q4"],["CP만","CP","--q0"]];
+  const bkDef=[["AA급","AA","--q1"],["A급","A","--gq2"],["BBB급","BBB","--gq3"],["BB급↓","BB","--gq4"],["CP만","CP","--q0"]];
   const up=R.filter(r=>r.mv>0), dn=R.filter(r=>r.mv<0), fl=R.filter(r=>r.mv===0);
   const topUp=[...up].sort((a,b)=>b.mv-a.mv||a.rank-b.rank).slice(0,2);
   const topDn=[...dn].sort((a,b)=>a.mv-b.mv||a.rank-b.rank).slice(0,2);
