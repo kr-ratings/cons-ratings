@@ -348,6 +348,11 @@ def main():
 
     # 2) 신용평가 3사
     fail = {a: 0 for a in SCRAPE}
+    # 한 평가사가 연달아 실패하면(해외 접속 차단 등) 남은 회사는 묻지 않고 직전 값을 쓴다.
+    # 회사마다 연결 시간 초과를 기다리면 수집이 40분 넘게 늘어져 실행 한도에 걸린다.
+    streak = {a: 0 for a in SCRAPE}
+    down = set()
+    STREAK_MAX = 3
     unmapped = []
     hist_path = DATA / "history.json"
     H_old = json.loads(hist_path.read_text("utf-8")) if hist_path.exists() else {}
@@ -367,7 +372,10 @@ def main():
                 continue
             ent = {"url": URL[a].format(code)}
             try:
+                if a in down:
+                    raise RuntimeError("접속 안 됨 — 이번 수집에서 건너뜀")
                 got, hist = fn(code)
+                streak[a] = 0
                 if a != "KIS":
                     H.setdefault(r.get("reg") or key, {})[a] = hist
                 # 대표 등급: 회사채(선순위) → 기업신용등급(ICR) → 기업어음(CP) 순
@@ -378,11 +386,17 @@ def main():
                     ent["cp"] = got["cp"]["grade"]
             except Exception as e:
                 fail[a] += 1
-                print(f"{a} {r['name']} 실패: {e}", file=sys.stderr)
+                if a not in down:
+                    print(f"{a} {r['name']} 실패: {e}", file=sys.stderr)
+                    streak[a] += 1
+                    if streak[a] >= STREAK_MAX:
+                        down.add(a)
+                        print(f"{a} {STREAK_MAX}개사 연속 실패 → 남은 회사는 직전 값 유지", file=sys.stderr)
                 o = old.get(a) or {}
                 ent.update({k: o[k] for k in ("grade", "outlook", "date", "kind", "cp") if o.get(k)})
             r["ratings"][a] = ent
-            time.sleep(0.4)
+            if a not in down:
+                time.sleep(0.4)
     for a in SCRAPE:
         status["sources"][a] = {"ok": fail[a] == 0, **({"error": f"{fail[a]}개사 수집 실패(직전 값 유지)"} if fail[a] else {})}
     if unmapped:
