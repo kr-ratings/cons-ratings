@@ -5,11 +5,13 @@
 - 업계 전반 기사도 몇 가지 검색어로 따로 모은다(회사 이름이 나오면 그 회사에 붙인다).
 - 같은 사건을 여러 매체가 쓴 기사는 하나로 묶고 건수(n)만 남긴다.
 - 본문은 가져오지 않는다.
+- 구독해야 읽을 수 있는 매체의 기사는 싣지 않는다(paid_guard.py).
 """
 import email.utils, hashlib, html, json, re, time, datetime as dt
 from pathlib import Path
 
 from kis_guard import kis_ok  # 한국투자증권 · 한국금융지주 계열 부정 기사는 싣지 않는다
+from paid_guard import free_ok  # 구독해야 읽을 수 있는 매체는 싣지 않는다
 
 KST = dt.timezone(dt.timedelta(hours=9))
 NAMES_PATH = Path(__file__).resolve().parent / "news_names.json"
@@ -60,6 +62,8 @@ def _rss(get, q):
             continue
         if src and title.endswith(" - " + src):
             title = title[: -len(src) - 3]
+        if not free_ok(src, link):
+            continue
         title = re.sub(r"\s+-\s+[^-]{1,30}$", "", title).strip()
         out.append({"t": title, "src": src, "u": link, "d": pub.strftime("%Y-%m-%d %H:%M")})
     return out
@@ -151,7 +155,7 @@ def collect(rows, prev_items, get, log=print):
     # 직전 목록과 합치기: 이미 본 기사(링크 해시)는 다시 넣지 않는다
     seen, merged = set(), []
     for it in prev_items or []:
-        if it["d"][:10] >= cut and not NEGATIVE.search(it["t"]) and it.get("cat") != "리스크" and kis_ok(it.get("t")):
+        if it["d"][:10] >= cut and not NEGATIVE.search(it["t"]) and it.get("cat") != "리스크" and kis_ok(it.get("t")) and free_ok(it.get("src"), it["u"]):
             merged.append(it)
             seen.update(it.get("h") or [_h(it["u"])])
     for it in got:
