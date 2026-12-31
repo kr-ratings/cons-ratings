@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31 08:13",
+ "generated": "2026-12-31 12:06",
  "sources": {
   "대한건설협회": {
    "ok": true,
@@ -20,7 +20,8 @@
    "ok": true
   },
   "공사비지수": {
-   "ok": true
+   "ok": false,
+   "error": ""
   },
   "DART": {
    "ok": true
